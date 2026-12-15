@@ -18,10 +18,18 @@ result_test <- mdcev(~ alt | university,
 					 backend = "rstan")
 
 test_that("LC 2-classes", {
-	expect_true(result_test$log.likelihood < 0)
-	expect_snapshot_value(round(result_test$log.likelihood, 1), style = "deparse", cran = FALSE)
-	expect_snapshot_value(round(result_test[["stan_fit"]][["par"]][["scale"]][[1]], 2), style = "deparse", cran = FALSE)
-	expect_snapshot_value(round(result_test[["stan_fit"]][["par"]][["delta"]][[1, 2]], 1), style = "deparse", cran = FALSE)
+	# The LC fit starts from Stan's random inits, which depend on the Stan RNG
+	# engine (boost::ecuyer1988 before rstan 2.36, boost::random::mixmax after).
+	# The two engines converge to slightly different optima of this weakly
+	# identified model (LL -5073.7 vs -5073.9, scale 0.81 vs 0.79, delta -1.0 vs
+	# -1.5), so check against tolerances that cover both rather than snapshots.
+	ll    <- result_test$log.likelihood
+	scale <- result_test[["stan_fit"]][["par"]][["scale"]][[1]]
+	delta <- result_test[["stan_fit"]][["par"]][["delta"]][[1, 2]]
+	expect_true(ll < 0)
+	expect_lt(abs(ll - (-5073.8)), 0.5)
+	expect_lt(abs(scale - 0.80), 0.05)
+	expect_true(delta < 0 && delta > -2.5)
 })
 
 test_that("LC 2-classes with starting values", {

@@ -75,7 +75,7 @@ test_that("Correlated RP gamma model recovers population mu, tau, and rho", {
         nerrs     = 1,
         model_num = 1,
         algo_gen  = 1,
-        tol       = 1e-6,
+        tol       = 1e-10,  # tight budget precision so generated data never overspends income
         max_loop  = 999,
         PRNG, o)
 

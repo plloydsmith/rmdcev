@@ -10,8 +10,12 @@ rmdcev_get_rng(seed = 0L)
 \item{seed}{Integer seed value (default 0L).}
 }
 \description{
-Create a boost::ecuyer1988 RNG seeded with \code{seed},
-  returned as an external pointer suitable for passing to the compiled
-  Stan simulation functions.  Defined here (not in RcppExports.R) so it
-  survives \code{Rcpp::compileAttributes()} regeneration.
+Create the Stan RNG (\code{stan::rng_t}) seeded with
+  \code{seed}, returned as an external pointer suitable for passing to the
+  compiled Stan simulation functions. The RNG is allocated by
+  \code{rstan::get_rng()} so that its type always matches the one the
+  simulation functions were compiled against (\code{boost::random::mixmax}
+  for rstan >= 2.36, \code{boost::ecuyer1988} for older rstan).
+  Defined here (not in RcppExports.R) so it survives
+  \code{Rcpp::compileAttributes()} regeneration.
 }

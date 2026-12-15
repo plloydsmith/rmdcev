@@ -1,3 +1,24 @@
+rmdcev v1.3.5 (Release date: 2026-12-15)
+==============
+
+Compatibility:
+- Builds against rstan 2.39.1, StanHeaders 2.39.2 and RcppEigen 0.5 (Eigen 5). Eigen 5's
+  vectorized code paths call packetSegment(), which Stan Math's Holder expression type does
+  not yet provide, so compilation failed when wide SIMD (e.g. AVX via -march=native) was
+  enabled. configure / configure.win now run tools/patch_makevars.R after
+  rstantools::rstan_config(), which adds -DEIGEN_DONT_VECTORIZE to the generated Makevars
+  only while that mismatch is present in the installed headers.
+- Regenerated the rstan model C++ (src/stanExports_*) and src/RcppExports.cpp with stanc
+  2.39. The compiled simulation functions now take stan::rng_t (boost::random::mixmax under
+  rstan >= 2.36), which matches the RNG allocated by rstan::get_rng().
+- Removed the unused inst/stan/rng_utils.cpp, which created a boost::ecuyer1988 RNG that no
+  longer matches the RNG type expected by the simulation functions.
+- Tests: the random-parameter tests now generate their synthetic data with a tighter demand
+  tolerance (1e-10), since under the new Stan RNG one simulated individual's spending
+  exceeded income by less than the old tolerance. Three latent-class snapshots were replaced
+  with tolerance checks, because the LC model's random starting values depend on the Stan
+  RNG engine and the two engines reach slightly different optima.
+
 rmdcev v1.3.4 (Release date: 2026-09-14)
 ==============
 
